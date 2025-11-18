@@ -1,73 +1,91 @@
-﻿namespace Calculator;
+﻿using System.Globalization;
+
+namespace Calculator;
 
 public partial class MainPage : ContentPage
 {
     private double firstNumber = 0;
-    private double secondNumber = 0;
-    private string currentOperator = ""; // + - * / =
-    private bool isFirstNumberAfterOperator = true;
+    private string currentOperator = ""; 
+    private bool isFirstNumberAfterOperator = true; 
+
     public MainPage()
     {
         InitializeComponent();
     }
 
-
     private void OnNumberPressed(object? sender, EventArgs e)
     {
         Button pressedButton = sender as Button;
+        string pressedValue = pressedButton.Text;
 
-        if (pressedButton != null)
+        if (pressedValue == "." && Display.Text.Contains("."))
         {
-            if (isFirstNumberAfterOperator)
-            {
-                Display.Text = pressedButton.Text;
-                isFirstNumberAfterOperator = false;
-            }
-            else
-            {
-                Display.Text = Display.Text + pressedButton.Text;
-            }
+            return;
         }
-        
+
+        Display.Text += pressedValue;
     }
 
     private void OnOperatorPressed(object? sender, EventArgs e)
     {
         Button pressedButton = sender as Button;
+        string operation = pressedButton.Text;
 
-        if (isFirstNumberAfterOperator)
+        if (operation == "C")
         {
-            currentOperator = pressedButton.Text;
+            firstNumber = 0;
+            currentOperator = "";
+            Display.Text = "";
+            isFirstNumberAfterOperator = true;
             return;
         }
-        
-        isFirstNumberAfterOperator = true;
-        if (currentOperator == "")
+
+        if (operation == "CE")
         {
-            currentOperator = pressedButton.Text;
-            firstNumber = Double.Parse(Display.Text);
-          
+            Display.Text = "";
+            return;
+        }
+
+        if (string.IsNullOrEmpty(Display.Text)) return;
+
+        double currentNumber = double.Parse(Display.Text, CultureInfo.InvariantCulture);
+
+        if (operation == "x²")
+        {
+            double result = currentNumber * currentNumber;
+            Display.Text = result.ToString(CultureInfo.InvariantCulture);
+            return;
+        }
+        if (operation == "√")
+        {
+            double result = Math.Sqrt(currentNumber);
+            Display.Text = result.ToString(CultureInfo.InvariantCulture);
+            return;
+        }
+
+        if (operation == "=")
+        {
+            double secondNumber = currentNumber;
+            double result = 0;
+
+            switch (currentOperator)
+            {
+                case "+": result = firstNumber + secondNumber; break;
+                case "-": result = firstNumber - secondNumber; break;
+                case "*": result = firstNumber * secondNumber; break;
+                case "/": result = firstNumber / secondNumber; break;
+            }
+
+            Display.Text = result.ToString(CultureInfo.InvariantCulture);
+            currentOperator = "";
+            isFirstNumberAfterOperator = true;
         }
         else
         {
-            
-            secondNumber = Double.Parse(Display.Text);
-            double result=0;
-            switch (currentOperator)
-            {
-                case "+" :   result = firstNumber + secondNumber; break;
-                case "-" :   result = firstNumber - secondNumber; break;
-                case "*" :   result = firstNumber * secondNumber; break;
-                case "/" :   result = firstNumber / secondNumber; break;
-                
-                
-            }
-
-            Display.Text = result.ToString();
-            currentOperator = pressedButton.Text;
-            if(pressedButton.Text == "=") currentOperator = "";
-            firstNumber = result;
-            
+            firstNumber = currentNumber;
+            currentOperator = operation;
+            Display.Text = "";
+            isFirstNumberAfterOperator = true;
         }
     }
 }
